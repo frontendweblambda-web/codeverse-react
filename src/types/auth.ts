@@ -15,6 +15,7 @@ export type User = {
   isNewUser: boolean;
   roles: { name: string; permissions: string[] }[];
 };
+
 export type AuthResponse = {
   expiresAt: number;
   user: User;

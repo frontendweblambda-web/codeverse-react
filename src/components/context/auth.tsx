@@ -1,6 +1,6 @@
-import type { SignupFormData } from "@/core/schema/auth";
+import type { Signup } from "@/core/schema/auth";
 import { authService } from "@/services/auth.service";
-import type { Tokens, User } from "@/types/auth";
+import type { AuthResponse, Tokens, User } from "@/types/auth";
 import {
   createContext,
   useCallback,
@@ -19,7 +19,7 @@ type AuthState = {
 type AuthContextState = {
   auth: AuthState;
   login: (values: ReturnType<typeof authService.initLogin>) => Promise<void>;
-  signup: (values: SignupFormData) => Promise<void>;
+  signup: (values: Signup) => Promise<Pick<AuthResponse, "user"> | undefined>;
   checkAuth?: () => void;
   logout?: () => void;
 };
@@ -78,6 +78,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   const login = useCallback(
     async (values: ReturnType<typeof authService.initLogin>) => {
       try {
+        console.log("HI login hit");
         const response = await authService.login(values);
         const { expiresAt, tokens, user } = response.data.data;
 
@@ -98,17 +99,19 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         });
       } catch (error) {
         console.error("Login failed", error);
+        throw error;
       }
     },
     []
   );
 
-  const signup = useCallback(async (values: SignupFormData) => {
+  const signup = useCallback(async (values: Signup) => {
     try {
       const response = await authService.signup(values);
-      console.log(response);
+      return response.data.data;
     } catch (error) {
-      console.error("Login failed", error);
+      console.error("Registration failed", error);
+      throw error;
     }
   }, []);
 

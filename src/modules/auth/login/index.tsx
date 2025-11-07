@@ -12,7 +12,8 @@ import { loginSchema, type LoginFormData } from "@/core/schema/auth";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
 
 /**
  * Login page
@@ -20,9 +21,11 @@ import { Link } from "react-router";
  */
 export default function LoginPage() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const {
     handleSubmit,
     register,
+    reset,
     formState: { isSubmitting, errors },
   } = useForm({
     values: { email: "", password: "" },
@@ -31,9 +34,28 @@ export default function LoginPage() {
 
   const onSubmit: SubmitHandler<LoginFormData> = async (values) => {
     try {
-      const response = await login(values);
-      console.log("res", response);
-    } catch (error) {}
+      toast.promise(async () => await login(values), {
+        loading: "Please wait...",
+        success: (data) => {
+          console.log("User", data);
+          navigate("/admin", { replace: true });
+          return `${values.email} - Welcome to the codeverse! 🎉`;
+        },
+        error: (err: any) => {
+          return err?.message || "Failed to create account. Please try again.";
+        },
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.";
+      toast.error("Registration Failed", {
+        description: message,
+      });
+    } finally {
+      reset();
+    }
   };
   return (
     <>

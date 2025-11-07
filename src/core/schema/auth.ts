@@ -17,11 +17,7 @@ export type LoginFormData = z.infer<typeof loginSchema>;
 
 export const signupSchema = z
   .object({
-    name: z
-      .string({ error: "Name is required" })
-      .min(3, "Name is too short min chart 3 allowed.")
-      .max(50, "Name is too big only 50 char allowed.")
-      .trim(),
+    name: z.string().trim().min(3, "Name must be at least 3 characters"), // then check length,
     email: z.email({ error: "Please enter a valid email." }).trim(),
     password: z
       .string()
@@ -57,7 +53,10 @@ export const signupSchema = z
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
-    path: ["confirmPassword"], // shows the error under confirmPassword field
+    path: ["confirmPassword"], // <-- attaches error specifically to confirmPassword
   });
 
+export type Signup = Omit<z.infer<typeof signupSchema>, "confirmPassword">;
 export type SignupFormData = z.infer<typeof signupSchema>;
+ 
+

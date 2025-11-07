@@ -12,29 +12,47 @@ import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
+/**
+ * Sign up page
+ * @returns
+ */
 export default function SignupPage() {
   const { signup } = useAuth();
+
   const {
     handleSubmit,
     register,
+    reset,
     formState: { isSubmitting, errors },
   } = useForm({
-    values: {
-      name: "",
-      mobile: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    },
     resolver: zodResolver(signupSchema),
   });
 
   const onSubmit: SubmitHandler<SignupFormData> = async (values) => {
     try {
-      const response = await signup(values);
-      console.log("res", response);
-    } catch (error) {}
+      const { confirmPassword: _, ...rest } = values;
+      toast.promise(async () => await signup(rest), {
+        loading: "Creating your account...",
+        success: () => {
+          return `${values.email} has been successfully registered! 🎉`;
+        },
+        error: (err: any) => {
+          return err?.message || "Failed to create account. Please try again.";
+        },
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.";
+      toast.error("Registration Failed", {
+        description: message,
+      });
+    } finally {
+      reset();
+    }
   };
 
   return (
@@ -70,6 +88,7 @@ export default function SignupPage() {
             <Field>
               <Input
                 {...register("password")}
+                error={errors.password?.message}
                 label="Password"
                 placeholder="Enter password"
                 type="password"
@@ -80,6 +99,7 @@ export default function SignupPage() {
               <Input
                 label="Confirm password"
                 {...register("confirmPassword")}
+                error={errors.confirmPassword?.message}
                 isPassword
                 placeholder="Enter password"
                 type="password"
@@ -91,12 +111,12 @@ export default function SignupPage() {
               label="Mobile"
               error={errors.mobile?.message}
               placeholder="Mobile"
-              {...register("name")}
+              {...register("mobile")}
             />
           </Field>
           <Field>
-            <Button type="submit" disabled={isSubmitting}>
-              {appString.login}
+            <Button type="submit" loading={isSubmitting}>
+              {appString.signup}
             </Button>
           </Field>
           <FieldSeparator className="my-1">Or continue with</FieldSeparator>

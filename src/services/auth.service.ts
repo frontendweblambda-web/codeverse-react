@@ -1,4 +1,4 @@
-import type { SignupFormData } from "@/core/schema/auth";
+import type { Signup } from "@/core/schema/auth";
 import { Api } from "@/lib/axios-instance";
 import type { AuthResponse } from "@/types/auth";
 import type { ApiResponse } from "@/types/common";
@@ -24,8 +24,11 @@ export class AuthService {
     return await Api.post<ApiResponse<AuthResponse>>("/login", values);
   }
 
-  async signup(values: SignupFormData) {
-    return await Api.post<ApiResponse<AuthResponse>>("/signup", values);
+  async signup(values: Signup) {
+    return await Api.post<ApiResponse<Pick<AuthResponse, "user">>>(
+      "/signup",
+      values
+    );
   }
 }
 
